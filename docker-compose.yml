@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vendorsync
+      POSTGRES_PASSWORD: vendorsync
+      POSTGRES_DB: vendorsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - vendorsync_pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 9000
+    ports:
+      - "9000:9000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://vendorsync:vendorsync@db:5432/vendorsync
+    depends_on:
+      - db
+
+volumes:
+  vendorsync_pgdata:
